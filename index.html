@@ -1,0 +1,291 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HEARTH — a safe, local-first LLM CLI</title>
+<meta name="description" content="HEARTH is a crash-safe, resource-aware CLI and GUI for running local LLMs on your own machine, with an agentic layer that reads, edits, and manages files on your command — nothing ever leaves your machine." />
+<link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;700;800&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<canvas id="scene"></canvas>
+<div class="vignette"></div>
+
+<header class="site-header">
+  <a href="#top" class="brand"><span class="brand-mark">⬡</span> HEARTH</a>
+  <nav class="site-nav">
+    <a href="#install">Install</a>
+    <a href="#models">Models</a>
+    <a href="#features">Features</a>
+    <a href="#reference">CLI Reference</a>
+    <a href="#gui">GUI</a>
+  </nav>
+  <a class="nav-cta" href="#install">Get started</a>
+</header>
+
+<main id="top">
+
+  <section class="hero">
+    <p class="eyebrow">local-first · crash-safe · agentic</p>
+    <h1>Run LLMs on your own machine.<br><span class="gold-text">Nothing leaves it.</span></h1>
+    <p class="hero-sub">
+      HEARTH is a resource-aware CLI (and native GUI) for local models — Ollama or a raw
+      <code>.gguf</code> file. It reads your files, proposes edits as a diff, calls tools only
+      after you say yes, and watches your machine's memory so a big model never freezes it.
+    </p>
+
+    <div class="install-card">
+      <div class="install-tabs" role="tablist">
+        <button class="install-tab active" data-tab="mac" role="tab" aria-selected="true">macOS / Linux</button>
+        <button class="install-tab" data-tab="win" role="tab" aria-selected="false">Windows</button>
+      </div>
+      <div class="install-panes">
+        <div class="install-pane active" data-pane="mac">
+          <pre class="code-line"><code>curl -fsSL https://hearth.sh/install.sh | sh</code></pre>
+        </div>
+        <div class="install-pane" data-pane="win">
+          <pre class="code-line"><code>irm https://hearth.sh/install.ps1 | iex</code></pre>
+        </div>
+      </div>
+      <button class="copy-btn" type="button" aria-label="Copy install command">Copy</button>
+    </div>
+
+    <p class="hero-note">Requires <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a> running locally, or a <code>.gguf</code> file you already have. HEARTH itself never downloads or bundles a model.</p>
+  </section>
+
+  <section class="band">
+    <div class="band-inner">
+      <div class="band-stat"><span>0</span><small>bytes of your data sent to a cloud, by default</small></div>
+      <div class="band-stat"><span>Y</span><small>confirmation required before every write, delete, or tool call</small></div>
+      <div class="band-stat"><span>macOS / Win / Linux</span><small>one binary, no Python install required</small></div>
+    </div>
+  </section>
+
+  <section id="features" class="section">
+    <h2>What HEARTH actually does</h2>
+    <p class="section-sub">Not a chatbot wrapper. An agentic layer with hard safety rails built in from the start.</p>
+    <div class="card-grid">
+      <article class="card">
+        <h3>Crash-safe by default</h3>
+        <p>Detects your machine's RAM and core count and picks a safe config automatically — CPU-only on tight RAM, more GPU offload as headroom allows. A live memory-pressure monitor aborts and unloads the model <em>before</em> your system freezes, not after.</p>
+      </article>
+      <article class="card">
+        <h3>Reads anything</h3>
+        <p>PDFs, Word docs, spreadsheets, code, plain text. Mention a file path (or just reference it in a sentence) and it's chunked and indexed, so even documents bigger than the model's context window stay fully searchable instead of truncated.</p>
+      </article>
+      <article class="card">
+        <h3>Writes only with your yes</h3>
+        <p>The model only ever <em>proposes</em> a change, in a fixed parseable format. HEARTH's own code reads that proposal, shows you a plain diff, and only touches disk after you type <code>y</code>. Deletes are soft — moved to a local trash folder, never permanent.</p>
+      </article>
+      <article class="card">
+        <h3>Bring your own model</h3>
+        <p>Pick from your installed Ollama models interactively, name one directly with <code>--model</code>, or hand HEARTH a path to a raw <code>.gguf</code> file to import on the fly with <code>--model-path</code>.</p>
+      </article>
+      <article class="card">
+        <h3>MCP tool servers</h3>
+        <p>Point <code>--mcp-config</code> at an <code>.mcp.json</code> — the same format Claude Desktop and Claude Code use — and the model can propose tools from those servers. Every tool call is shown to you first and needs a yes before it runs.</p>
+      </article>
+      <article class="card">
+        <h3>Live web access, two ways</h3>
+        <p>Mention a URL anywhere and it's fetched and indexed automatically — free, no key, no model judgment. With <code>--web</code>, the model can decide to fetch or search the web itself, gated behind the same confirm-before-run rule as everything else.</p>
+      </article>
+    </div>
+  </section>
+
+  <section id="install" class="section">
+    <h2>Install, step by step</h2>
+    <p class="section-sub">Three things: get HEARTH, get a model, run it. In that order.</p>
+
+    <ol class="steps">
+      <li>
+        <h3>1 · Install HEARTH</h3>
+        <div class="code-block">
+<pre><code># macOS / Linux
+curl -fsSL https://hearth.sh/install.sh | sh
+
+# Windows (PowerShell)
+irm https://hearth.sh/install.ps1 | iex</code></pre>
+        </div>
+        <p>This puts a single <code>hearth</code> (or <code>hearth.exe</code>) binary on your PATH — no Python environment to manage.</p>
+      </li>
+      <li>
+        <h3>2 · Install Ollama and pull a model</h3>
+        <div class="code-block">
+<pre><code># install Ollama (macOS / Linux / Windows — see ollama.com)
+# then start it running in the background:
+ollama serve
+
+# in another terminal, pull a model:
+ollama pull llama3.2</code></pre>
+        </div>
+        <p>See <a href="#models">Starter models</a> below for sizes and what each one is good at, or bring your own <code>.gguf</code> file instead.</p>
+      </li>
+      <li>
+        <h3>3 · Run it</h3>
+        <div class="code-block">
+<pre><code>hearth</code></pre>
+        </div>
+        <p>HEARTH lists your installed Ollama models, picks a safe config for your machine's RAM, and drops you into a chat.</p>
+      </li>
+    </ol>
+  </section>
+
+  <section id="models" class="section">
+    <h2>Starter models</h2>
+    <p class="section-sub">
+      HEARTH is a harness, not a model — it bundles nothing. Pull any of these with Ollama, or point
+      <code>--model-path</code> at a <code>.gguf</code> file from <a href="https://huggingface.co/models?library=gguf" target="_blank" rel="noopener">Hugging Face</a>.
+      Each model carries <strong>its own license</strong> — check it before commercial use.
+    </p>
+    <div class="model-grid">
+      <article class="model-card">
+        <h3>llama3.2</h3>
+        <p class="model-meta">Meta · 3B / 1B</p>
+        <p>Strong general-purpose default. The 3B variant is the sweet spot for 8GB machines; 1B if RAM is very tight.</p>
+        <code>ollama pull llama3.2</code>
+      </article>
+      <article class="model-card">
+        <h3>qwen2.5</h3>
+        <p class="model-meta">Alibaba · 0.5B–7B</p>
+        <p>Excellent at following instructions and structured output (handy for HEARTH's file-edit proposals). Pick a size to match your RAM.</p>
+        <code>ollama pull qwen2.5</code>
+      </article>
+      <article class="model-card">
+        <h3>mistral</h3>
+        <p class="model-meta">Mistral AI · 7B</p>
+        <p>Solid all-rounder if you have 16GB+ RAM to spare — noticeably more capable than the 3B-class models above.</p>
+        <code>ollama pull mistral</code>
+      </article>
+      <article class="model-card">
+        <h3>smollm2</h3>
+        <p class="model-meta">Hugging Face · 1.7B / 360M</p>
+        <p>Built for exactly this — fast, small, runs comfortably on modest hardware. Good first model to sanity-check your setup.</p>
+        <code>ollama pull smollm2</code>
+      </article>
+      <article class="model-card">
+        <h3>deepseek-r1</h3>
+        <p class="model-meta">DeepSeek · 1.5B–7B</p>
+        <p>A reasoning-tuned model that shows its working. Slower per answer, often more careful — worth it for harder edits.</p>
+        <code>ollama pull deepseek-r1</code>
+      </article>
+      <article class="model-card">
+        <h3>gemma2</h3>
+        <p class="model-meta">Google · 2B / 9B</p>
+        <p>Well-behaved, good instruction following, competitive quality for its size class.</p>
+        <code>ollama pull gemma2</code>
+      </article>
+    </div>
+    <p class="hint">Full catalog: <a href="https://ollama.com/library" target="_blank" rel="noopener">ollama.com/library</a> — anything listed there works with HEARTH's <code>--model &lt;name&gt;</code>.</p>
+  </section>
+
+  <section id="reference" class="section">
+    <h2>CLI reference</h2>
+    <p class="section-sub">Every flag and every in-chat command, exactly as the tool implements them.</p>
+
+    <h3 class="ref-h3">Startup flags</h3>
+    <div class="table-wrap">
+      <table class="ref-table">
+        <thead><tr><th>Flag</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>--model &lt;name&gt;</code></td><td>Use a specific installed Ollama model by name, e.g. <code>ministral-3b-lite</code> or <code>smollm3-3b-lite</code>. Omit it and HEARTH lists your installed models to pick from interactively.</td></tr>
+          <tr><td><code>--model-path &lt;path&gt;</code></td><td>Import and use a raw <code>.gguf</code> file directly, instead of an Ollama-managed model.</td></tr>
+          <tr><td><code>--force-gpu &lt;n&gt;</code></td><td>Override HEARTH's automatic GPU-offload decision — pin the number of layers offloaded instead of letting the hardware-safety check decide.</td></tr>
+          <tr><td><code>--repo &lt;dir&gt;</code></td><td>Root directory for the agentic read/write/rename/delete feature. Defaults to the current directory — HEARTH never touches files outside this scope.</td></tr>
+          <tr><td><code>--mcp-config &lt;path&gt;</code></td><td>Path to an <code>.mcp.json</code>-style config listing MCP tool servers to connect to (same format as Claude Desktop / Claude Code).</td></tr>
+          <tr><td><code>--web</code></td><td>Lets the model agentically decide to fetch a URL or search the web mid-conversation — still gated behind a confirm-before-run prompt.</td></tr>
+          <tr><td><code>--brave-api-key &lt;key&gt;</code></td><td>Brave Search API key for the <code>--web</code> search tool (or set the <code>BRAVE_API_KEY</code> env var). Not needed just to fetch a URL — only for the model-initiated web <em>search</em>.</td></tr>
+          <tr><td><code>--ollama-url &lt;url&gt;</code></td><td>Where to reach Ollama's API. Defaults to <code>http://127.0.0.1:11434</code> — change it if Ollama runs elsewhere.</td></tr>
+          <tr><td><code>--api-key &lt;key&gt;</code></td><td>Switches HEARTH to a cloud OpenAI-compatible chat-completions API (e.g. DeepSeek) instead of Ollama, authenticated with this key.</td></tr>
+          <tr><td><code>--api-base-url &lt;url&gt;</code></td><td>Base URL for the cloud API above. Defaults to <code>https://api.deepseek.com</code>.</td></tr>
+          <tr><td><code>--once &lt;prompt&gt;</code></td><td>Non-interactive mode: send a single prompt, print the reply, and exit — no REPL. Useful for scripts and scheduled jobs.</td></tr>
+          <tr><td><code>--log &lt;file&gt;</code></td><td>Append <code>--once</code>'s reply to this file instead of only printing it to stdout.</td></tr>
+          <tr><td><code>--allow-writes</code></td><td>Required alongside <code>--once</code> if you want the non-interactive run to actually apply file edits — otherwise <code>--once</code> is read-only by default.</td></tr>
+          <tr><td><code>--resume</code></td><td>Resume the most recent chat session instead of starting a fresh one.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="ref-h3">In-chat commands</h3>
+    <div class="table-wrap">
+      <table class="ref-table">
+        <thead><tr><th>Command</th><th>What it does</th></tr></thead>
+        <tbody>
+          <tr><td><code>/help</code></td><td>Show the full command list, inline.</td></tr>
+          <tr><td><code>/clear</code></td><td>Wipe history and start a new session.</td></tr>
+          <tr><td><code>/compact</code></td><td>Summarize the conversation so far into one note, freeing up context space without losing the gist.</td></tr>
+          <tr><td><code>/context</code></td><td>Show how much of the current model's context window is in use.</td></tr>
+          <tr><td><code>/usage</code></td><td>Live CPU/RAM bars and memory-pressure reading, without leaving the chat.</td></tr>
+          <tr><td><code>/model</code> <span class="muted">[name]</span></td><td>List installed models, or switch to one by name (or number) directly.</td></tr>
+          <tr><td><code>/gpu</code> <span class="muted">[half | n | off]</span></td><td>Show current GPU offload, or change it live — <code>/gpu half</code>, <code>/gpu &lt;n&gt;</code> layers, or <code>/gpu off</code> for CPU-only.</td></tr>
+          <tr><td><code>/skills</code></td><td>List available skills — built-in ones plus any you've added yourself.</td></tr>
+          <tr><td><code>/skill &lt;name&gt; [args]</code></td><td>Run a skill: a markdown file with frontmatter + instructions, user-invoked only — never auto-triggered by the model. Personal (<code>~/.hearth/skills/</code>) overrides project (<code>.hearth/skills/</code>) overrides the built-ins.</td></tr>
+          <tr><td><code>/read &lt;path&gt;</code></td><td>Explicitly load a file into context, same as mentioning its path in a message.</td></tr>
+          <tr><td><code>/quit</code></td><td>Exit — the model is unloaded from RAM immediately.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="ref-h3">Talking to it naturally</h3>
+    <div class="code-block">
+<pre><code>fix foo.py: handle the empty-list case     # proposes an edit, shows a diff, asks before saving
+create notes.txt with a shopping list      # same, for a new file
+rename a.py to b.py                        # renamed on your confirmation
+delete old.py                              # soft-deleted to ~/.safe_chat_trash/, recoverable</code></pre>
+    </div>
+    <p>Mention a file path <strong>or a URL</strong> anywhere in a message and it's loaded automatically — no special syntax needed. With <code>--mcp-config</code> and/or <code>--web</code>, a proposed tool call is always shown as <code>tool_name(arguments)</code> with a <code>run this tool? [y/N]</code> prompt before anything executes.</p>
+  </section>
+
+  <section id="gui" class="section">
+    <h2>Prefer a GUI?</h2>
+    <p class="section-sub">HEARTH also ships a native desktop app — same engine underneath, no browser involved.</p>
+    <div class="card-grid two-up">
+      <article class="card">
+        <h3>Native, not Electron</h3>
+        <p>Built with Qt Quick/QML, GPU-accelerated and Material-styled, while staying 100% native — no bundled browser engine, no network port opened anywhere on your machine.</p>
+      </article>
+      <article class="card">
+        <h3>Scheduled jobs</h3>
+        <p>The GUI can schedule a prompt to run on a cadence as a real OS crontab entry (<code>hearth --once "..."</code> under the hood) — reviewed and confirmed by you before anything is written to your crontab.</p>
+      </article>
+    </div>
+  </section>
+
+  <section class="section cta-section">
+    <h2>Your machine. Your model. Your files.</h2>
+    <p class="section-sub">No account, no telemetry, no cloud round-trip unless you explicitly configure one.</p>
+    <div class="install-card">
+      <div class="install-tabs" role="tablist">
+        <button class="install-tab active" data-tab="mac2" role="tab" aria-selected="true">macOS / Linux</button>
+        <button class="install-tab" data-tab="win2" role="tab" aria-selected="false">Windows</button>
+      </div>
+      <div class="install-panes">
+        <div class="install-pane active" data-pane="mac2">
+          <pre class="code-line"><code>curl -fsSL https://hearth.sh/install.sh | sh</code></pre>
+        </div>
+        <div class="install-pane" data-pane="win2">
+          <pre class="code-line"><code>irm https://hearth.sh/install.ps1 | iex</code></pre>
+        </div>
+      </div>
+      <button class="copy-btn" type="button" aria-label="Copy install command">Copy</button>
+    </div>
+  </section>
+
+</main>
+
+<footer class="site-footer">
+  <p>HEARTH is a harness, not a model. Whatever model you run carries its own license — you're responsible for complying with it. HEARTH never downloads, bundles, or redistributes model weights.</p>
+  <p class="muted">This tool can modify and delete files on your machine based on natural-language instructions. Deletes are soft and edits always require confirmation, but you use it at your own risk.</p>
+</footer>
+
+<script type="importmap">
+{ "imports": { "three": "https://unpkg.com/three@0.169.0/build/three.module.js" } }
+</script>
+<script type="module" src="js/scene.js"></script>
+<script src="js/main.js"></script>
+</body>
+</html>
