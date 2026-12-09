@@ -8,301 +8,236 @@
 <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🔥</text></svg>" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
 
-<canvas id="scene"></canvas>
-<div class="grain"></div>
-<div class="vignette"></div>
-
 <header class="site-header">
-  <a href="#top" class="brand">hearth<span class="brand-cursor">_</span></a>
+  <a href="#top" class="brand">hearth</a>
   <nav class="site-nav">
-    <a href="#install">install</a>
-    <a href="#models">models</a>
-    <a href="#features">features</a>
-    <a href="#reference">reference</a>
-    <a href="#gui">gui</a>
+    <a href="#install">Install</a>
+    <a href="#models">Models</a>
+    <a href="#reference">Reference</a>
+    <a href="#gui">GUI</a>
   </nav>
-  <a class="nav-cta" href="#install">$ get-started</a>
+  <a class="nav-cta" href="#install">Get started</a>
 </header>
 
 <main id="top">
 
   <section class="hero">
-    <div class="hero-left">
-      <p class="eyebrow">&gt; local-first · crash-safe · agentic</p>
-      <h1>Your machine<br>runs the model.<br><span class="gold-text">Nothing leaves it.</span></h1>
-      <p class="hero-sub">
-        HEARTH is a resource-aware CLI (and native GUI) for local LLMs — Ollama or a raw
-        <code>.gguf</code> file. It reads your files, proposes edits as a diff, calls tools
-        only after you say yes, and watches your machine's memory so a big model never
-        freezes it.
-      </p>
+    <h1>Run large language models.<br>On your machine.</h1>
+    <p class="hero-sub">Local models in, your own files and judgment kept in the loop. Nothing leaves your machine unless you tell it to.</p>
+    <canvas id="scene"></canvas>
+  </section>
 
-      <div class="install-card">
-        <div class="term-bar">
-          <span class="term-dot dot-red"></span><span class="term-dot dot-yellow"></span><span class="term-dot dot-green"></span>
-          <span class="term-title">install</span>
-          <button class="copy-btn" type="button" aria-label="Copy install command">copy</button>
+  <section id="install" class="section narrow">
+    <h2>Install</h2>
+    <p class="section-sub">One command. No Python environment to manage.</p>
+
+    <div class="install-tabs" role="tablist">
+      <button class="install-tab active" data-tab="mac" role="tab" aria-selected="true">macOS / Linux</button>
+      <button class="install-tab" data-tab="win" role="tab" aria-selected="false">Windows</button>
+    </div>
+    <div class="install-card">
+      <div class="install-panes">
+        <div class="install-pane active" data-pane="mac">
+          <pre class="code-line"><code>curl -fsSL https://hearth.sh/install.sh | sh</code></pre>
         </div>
-        <div class="install-tabs" role="tablist">
-          <button class="install-tab active" data-tab="mac" role="tab" aria-selected="true">macos/linux</button>
-          <button class="install-tab" data-tab="win" role="tab" aria-selected="false">windows</button>
-        </div>
-        <div class="install-panes">
-          <div class="install-pane active" data-pane="mac">
-            <pre class="code-line"><code><span class="prompt">$</span> curl -fsSL https://hearth.sh/install.sh | sh</code></pre>
-          </div>
-          <div class="install-pane" data-pane="win">
-            <pre class="code-line"><code><span class="prompt">PS&gt;</span> irm https://hearth.sh/install.ps1 | iex</code></pre>
-          </div>
+        <div class="install-pane" data-pane="win">
+          <pre class="code-line"><code>irm https://hearth.sh/install.ps1 | iex</code></pre>
         </div>
       </div>
-
-      <p class="hero-note">Requires <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a> running locally, or a <code>.gguf</code> file you already have. HEARTH never downloads or bundles a model.</p>
+      <button class="copy-btn" type="button" aria-label="Copy install command">Copy</button>
     </div>
+    <p class="hero-note">Requires <a href="https://ollama.com" target="_blank" rel="noopener">Ollama</a> running locally, or a <code>.gguf</code> file you already have. HEARTH never downloads or bundles a model.</p>
 
-    <div class="hero-right">
-      <div class="term term-demo">
-        <div class="term-bar">
-          <span class="term-dot dot-red"></span><span class="term-dot dot-yellow"></span><span class="term-dot dot-green"></span>
-          <span class="term-title">~ — hearth</span>
-        </div>
-        <pre class="term-body"><code id="typedDemo"></code><span class="caret"></span></pre>
-      </div>
-    </div>
-  </section>
-
-  <section class="band">
-    <div class="band-inner">
-      <div class="band-stat"><span>00000000</span><small>bytes sent to a cloud, by default</small></div>
-      <div class="band-stat"><span>[y/N]</span><small>required before every write, delete, or tool call</small></div>
-      <div class="band-stat"><span>darwin · win32 · linux</span><small>one binary, no python install required</small></div>
-    </div>
-  </section>
-
-  <section id="features" class="section">
-    <h2><span class="tag">01</span> What it actually does</h2>
-    <p class="section-sub">Not a chatbot wrapper. An agentic layer with hard safety rails built in from the start.</p>
-
-    <div class="feature-list">
-      <article class="feature-row">
-        <h3>Crash-safe by default</h3>
-        <p>Detects your machine's RAM and core count and picks a safe config automatically — CPU-only on tight RAM, more GPU offload as headroom allows. A live memory-pressure monitor aborts and unloads the model <em>before</em> your system freezes, not after.</p>
-      </article>
-      <article class="feature-row">
-        <h3>Reads anything</h3>
-        <p>PDFs, Word docs, spreadsheets, code, plain text. Mention a file path — or just reference it in a sentence — and it's chunked and indexed, so even documents bigger than the model's context window stay fully searchable instead of truncated.</p>
-      </article>
-      <article class="feature-row">
-        <h3>Writes only with your yes</h3>
-        <p>The model only ever <em>proposes</em> a change, in a fixed parseable format. HEARTH's own code reads that proposal, shows you a plain diff, and only touches disk after you type <code>y</code>. Deletes are soft — moved to a local trash folder, never permanent.</p>
-      </article>
-      <article class="feature-row">
-        <h3>Bring your own model</h3>
-        <p>Pick from your installed Ollama models interactively, name one directly with <code>--model</code>, or hand HEARTH a path to a raw <code>.gguf</code> file to import on the fly with <code>--model-path</code>.</p>
-      </article>
-      <article class="feature-row">
-        <h3>MCP tool servers</h3>
-        <p>Point <code>--mcp-config</code> at an <code>.mcp.json</code> — the same format Claude Desktop and Claude Code use — and the model can propose tools from those servers. Every tool call is shown to you first and needs a yes before it runs.</p>
-      </article>
-      <article class="feature-row">
-        <h3>Live web access, two ways</h3>
-        <p>Mention a URL anywhere and it's fetched and indexed automatically — free, no key, no model judgment. With <code>--web</code>, the model can decide to fetch or search the web itself, gated behind the same confirm-before-run rule as everything else.</p>
-      </article>
-    </div>
-  </section>
-
-  <section id="install" class="section">
-    <h2><span class="tag">02</span> Install, step by step</h2>
-    <p class="section-sub">Three things: get HEARTH, get a model, run it. In that order.</p>
-
-    <div class="step-grid">
+    <div class="steps">
       <div class="step">
         <span class="step-n">1</span>
         <div>
-          <h3>Install HEARTH</h3>
-          <div class="term">
-            <div class="term-bar"><span class="term-dot dot-red"></span><span class="term-dot dot-yellow"></span><span class="term-dot dot-green"></span></div>
-            <pre class="term-body"><code><span class="c-dim"># macOS / Linux</span>
-<span class="prompt">$</span> curl -fsSL https://hearth.sh/install.sh | sh
+          <h3>Install Ollama, pull a model</h3>
+          <pre class="code-block"><code># see ollama.com, then:
+ollama serve
 
-<span class="c-dim"># Windows (PowerShell)</span>
-<span class="prompt">PS&gt;</span> irm https://hearth.sh/install.ps1 | iex</code></pre>
-          </div>
-          <p>Puts a single <code>hearth</code> (or <code>hearth.exe</code>) binary on your PATH — no Python environment to manage.</p>
+# in another terminal:
+ollama pull llama3.2</code></pre>
         </div>
       </div>
-
       <div class="step">
         <span class="step-n">2</span>
         <div>
-          <h3>Install Ollama, pull a model</h3>
-          <div class="term">
-            <div class="term-bar"><span class="term-dot dot-red"></span><span class="term-dot dot-yellow"></span><span class="term-dot dot-green"></span></div>
-            <pre class="term-body"><code><span class="c-dim"># install Ollama — see ollama.com — then:</span>
-<span class="prompt">$</span> ollama serve
-
-<span class="c-dim"># in another terminal:</span>
-<span class="prompt">$</span> ollama pull llama3.2</code></pre>
-          </div>
-          <p>See <a href="#models">starter models</a> below, or bring your own <code>.gguf</code> file instead.</p>
-        </div>
-      </div>
-
-      <div class="step">
-        <span class="step-n">3</span>
-        <div>
           <h3>Run it</h3>
-          <div class="term">
-            <div class="term-bar"><span class="term-dot dot-red"></span><span class="term-dot dot-yellow"></span><span class="term-dot dot-green"></span></div>
-            <pre class="term-body"><code><span class="prompt">$</span> hearth</code></pre>
-          </div>
+          <pre class="code-block"><code>hearth</code></pre>
           <p>Lists your installed models, picks a safe config for your machine's RAM, drops you into a chat.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section id="models" class="section">
-    <h2><span class="tag">03</span> Starter models</h2>
+  <section class="feature">
+    <div class="feature-text">
+      <h2>It won't crash your machine to prove a point.</h2>
+      <p>HEARTH reads your RAM and core count before it does anything else, and picks a config to match — CPU-only on tight memory, more GPU offload as headroom allows. A live memory-pressure monitor aborts and unloads the model before your system freezes, not after.</p>
+    </div>
+  </section>
+
+  <section class="feature alt">
+    <div class="feature-text">
+      <h2>It proposes. You decide.</h2>
+      <p>The model only ever suggests a change, in a fixed, parseable format. HEARTH's own code reads that proposal, shows you a plain diff, and only touches disk once you type <code>y</code>. Deletes are soft — moved to a local trash folder, never permanent.</p>
+    </div>
+    <div class="feature-visual">
+      <pre class="code-block small"><code><span class="prompt">&gt;</span> fix parser.py: handle the empty-list case
+
+  proposed edit to parser.py
+  <span class="c-diff-rm">- items = data[0]</span>
+  <span class="c-diff-add">+ items = data[0] if data else []</span>
+
+  apply this edit? [y/N] y
+  <span class="c-dim">saved parser.py</span></code></pre>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="feature-text">
+      <h2>Reads almost anything.</h2>
+      <p>PDFs, Word docs, spreadsheets, code, plain text. Mention a file path — or just reference it in a sentence — and it's chunked and indexed, so even documents bigger than the model's context window stay fully searchable instead of truncated.</p>
+    </div>
+  </section>
+
+  <section class="feature alt">
+    <div class="feature-text">
+      <h2>Bring your own model.</h2>
+      <p>Pick from your installed Ollama models interactively, name one directly with <code>--model</code>, or hand HEARTH a path to a raw <code>.gguf</code> file to import on the fly with <code>--model-path</code>. HEARTH is a harness — it never bundles a model of its own.</p>
+    </div>
+  </section>
+
+  <section class="feature">
+    <div class="feature-text">
+      <h2>Tool calls, shown before they run.</h2>
+      <p>Point <code>--mcp-config</code> at an <code>.mcp.json</code> — the same format Claude Desktop and Claude Code use — and the model can propose tools from those servers. With <code>--web</code>, it can also decide to fetch a URL or search the web itself. Either way, every call is shown to you first and needs a yes.</p>
+    </div>
+  </section>
+
+  <section id="models" class="section narrow">
+    <h2>Starter models</h2>
     <p class="section-sub">
-      HEARTH is a harness, not a model — it bundles nothing. Pull any of these with Ollama, or point
-      <code>--model-path</code> at a <code>.gguf</code> file from <a href="https://huggingface.co/models?library=gguf" target="_blank" rel="noopener">Hugging Face</a>.
-      Each model carries <strong>its own license</strong> — check it before commercial use.
+      Pull any of these with Ollama, or point <code>--model-path</code> at a <code>.gguf</code> file from
+      <a href="https://huggingface.co/models?library=gguf" target="_blank" rel="noopener">Hugging Face</a>.
+      Each model carries its own license — check it before commercial use.
     </p>
-    <div class="model-grid">
-      <article class="model-card">
-        <div class="model-head"><h3>llama3.2</h3><span class="model-meta">meta · 3b/1b</span></div>
-        <p>Strong general-purpose default. 3B is the sweet spot for 8GB machines; 1B if RAM is very tight.</p>
-        <code>$ ollama pull llama3.2</code>
-      </article>
-      <article class="model-card">
-        <div class="model-head"><h3>qwen2.5</h3><span class="model-meta">alibaba · 0.5–7b</span></div>
-        <p>Excellent at following instructions and structured output — handy for HEARTH's file-edit proposals.</p>
-        <code>$ ollama pull qwen2.5</code>
-      </article>
-      <article class="model-card">
-        <div class="model-head"><h3>mistral</h3><span class="model-meta">mistral ai · 7b</span></div>
-        <p>Solid all-rounder with 16GB+ RAM to spare — noticeably more capable than 3B-class models.</p>
-        <code>$ ollama pull mistral</code>
-      </article>
-      <article class="model-card">
-        <div class="model-head"><h3>smollm2</h3><span class="model-meta">hugging face · 1.7b/360m</span></div>
-        <p>Built for exactly this — fast, small, runs comfortably on modest hardware.</p>
-        <code>$ ollama pull smollm2</code>
-      </article>
-      <article class="model-card">
-        <div class="model-head"><h3>deepseek-r1</h3><span class="model-meta">deepseek · 1.5–7b</span></div>
-        <p>Reasoning-tuned, shows its working. Slower per answer, often more careful on harder edits.</p>
-        <code>$ ollama pull deepseek-r1</code>
-      </article>
-      <article class="model-card">
-        <div class="model-head"><h3>gemma2</h3><span class="model-meta">google · 2b/9b</span></div>
-        <p>Well-behaved, good instruction following, competitive quality for its size class.</p>
-        <code>$ ollama pull gemma2</code>
-      </article>
+    <div class="model-list">
+      <div class="model-row">
+        <div class="model-name">llama3.2 <span class="model-meta">meta · 3b/1b</span></div>
+        <div class="model-desc">Strong general-purpose default. 3B suits 8GB machines; 1B if RAM is very tight.</div>
+        <code>ollama pull llama3.2</code>
+      </div>
+      <div class="model-row">
+        <div class="model-name">qwen2.5 <span class="model-meta">alibaba · 0.5–7b</span></div>
+        <div class="model-desc">Follows instructions and structured output well — handy for HEARTH's edit proposals.</div>
+        <code>ollama pull qwen2.5</code>
+      </div>
+      <div class="model-row">
+        <div class="model-name">mistral <span class="model-meta">mistral ai · 7b</span></div>
+        <div class="model-desc">Solid all-rounder with 16GB+ RAM to spare.</div>
+        <code>ollama pull mistral</code>
+      </div>
+      <div class="model-row">
+        <div class="model-name">smollm2 <span class="model-meta">hugging face · 1.7b/360m</span></div>
+        <div class="model-desc">Fast and small, runs comfortably on modest hardware. Good first sanity check.</div>
+        <code>ollama pull smollm2</code>
+      </div>
+      <div class="model-row">
+        <div class="model-name">deepseek-r1 <span class="model-meta">deepseek · 1.5–7b</span></div>
+        <div class="model-desc">Reasoning-tuned, shows its working. Slower, often more careful on harder edits.</div>
+        <code>ollama pull deepseek-r1</code>
+      </div>
+      <div class="model-row">
+        <div class="model-name">gemma2 <span class="model-meta">google · 2b/9b</span></div>
+        <div class="model-desc">Well-behaved, competitive quality for its size class.</div>
+        <code>ollama pull gemma2</code>
+      </div>
     </div>
     <p class="hint">Full catalog: <a href="https://ollama.com/library" target="_blank" rel="noopener">ollama.com/library</a> — anything listed there works with <code>--model &lt;name&gt;</code>.</p>
   </section>
 
-  <section id="reference" class="section">
-    <h2><span class="tag">04</span> CLI reference</h2>
+  <section id="reference" class="section narrow">
+    <h2>CLI reference</h2>
     <p class="section-sub">Every flag and every in-chat command, exactly as the tool implements them.</p>
 
-    <div class="term term-wide">
-      <div class="term-bar"><span class="term-dot dot-red"></span><span class="term-dot dot-yellow"></span><span class="term-dot dot-green"></span><span class="term-title">hearth --help</span></div>
-      <pre class="term-body ref-body"><code><span class="c-dim">startup flags</span>
+    <pre class="code-block wide"><code><span class="c-dim">startup flags</span>
 
-  <span class="c-gold">--model &lt;name&gt;</span>            Use a specific installed Ollama model, e.g.
+  <span class="c-key">--model &lt;name&gt;</span>            Use a specific installed Ollama model, e.g.
                            ministral-3b-lite. Omit to pick interactively.
-  <span class="c-gold">--model-path &lt;path&gt;</span>       Import and use a raw .gguf file directly.
-  <span class="c-gold">--force-gpu &lt;n&gt;</span>           Override the automatic GPU-offload decision.
-  <span class="c-gold">--repo &lt;dir&gt;</span>              Root dir for read/write/rename/delete. Default: cwd.
-  <span class="c-gold">--mcp-config &lt;path&gt;</span>       Connect to MCP tool servers listed in this file.
-  <span class="c-gold">--web</span>                     Model may agentically fetch a URL or search —
+  <span class="c-key">--model-path &lt;path&gt;</span>       Import and use a raw .gguf file directly.
+  <span class="c-key">--force-gpu &lt;n&gt;</span>           Override the automatic GPU-offload decision.
+  <span class="c-key">--repo &lt;dir&gt;</span>              Root dir for read/write/rename/delete. Default: cwd.
+  <span class="c-key">--mcp-config &lt;path&gt;</span>       Connect to MCP tool servers listed in this file.
+  <span class="c-key">--web</span>                     Model may agentically fetch a URL or search —
                            still gated behind a confirm-before-run prompt.
-  <span class="c-gold">--brave-api-key &lt;key&gt;</span>     Brave Search key for --web search (or $BRAVE_API_KEY).
-  <span class="c-gold">--ollama-url &lt;url&gt;</span>        Default: http://127.0.0.1:11434
-  <span class="c-gold">--api-key &lt;key&gt;</span>           Use a cloud OpenAI-compatible API (e.g. DeepSeek) instead.
-  <span class="c-gold">--api-base-url &lt;url&gt;</span>      Default: https://api.deepseek.com
-  <span class="c-gold">--once &lt;prompt&gt;</span>           Send one prompt, print the reply, exit. No REPL.
-  <span class="c-gold">--log &lt;file&gt;</span>              Append --once's reply to this file too.
-  <span class="c-gold">--allow-writes</span>            Let --once actually apply file edits (off by default).
-  <span class="c-gold">--resume</span>                  Resume the most recent chat session.
+  <span class="c-key">--brave-api-key &lt;key&gt;</span>     Brave Search key for --web search (or $BRAVE_API_KEY).
+  <span class="c-key">--ollama-url &lt;url&gt;</span>        Default: http://127.0.0.1:11434
+  <span class="c-key">--api-key &lt;key&gt;</span>           Use a cloud OpenAI-compatible API (e.g. DeepSeek) instead.
+  <span class="c-key">--api-base-url &lt;url&gt;</span>      Default: https://api.deepseek.com
+  <span class="c-key">--once &lt;prompt&gt;</span>           Send one prompt, print the reply, exit. No REPL.
+  <span class="c-key">--log &lt;file&gt;</span>              Append --once's reply to this file too.
+  <span class="c-key">--allow-writes</span>            Let --once actually apply file edits (off by default).
+  <span class="c-key">--resume</span>                  Resume the most recent chat session.
 
 <span class="c-dim">in-chat commands</span>
 
-  <span class="c-gold">/help</span>                     Show this list, inline.
-  <span class="c-gold">/clear</span>                    Wipe history, start a new session.
-  <span class="c-gold">/compact</span>                  Summarize history into one note, free up context.
-  <span class="c-gold">/context</span>                  Show how much of the context window is in use.
-  <span class="c-gold">/usage</span>                    Live CPU/RAM bars + memory-pressure reading.
-  <span class="c-gold">/model [name]</span>             List installed models, or switch by name/number.
-  <span class="c-gold">/gpu [half|n|off]</span>         Show or change GPU offload live.
-  <span class="c-gold">/skills</span>                   List available skills — built-in + yours.
-  <span class="c-gold">/skill &lt;name&gt; [args]</span>      Run a skill. User-invoked only, never auto-triggered.
-  <span class="c-gold">/read &lt;path&gt;</span>              Explicitly load a file into context.
-  <span class="c-gold">/quit</span>                     Exit — model unloaded from RAM immediately.</code></pre>
-    </div>
+  <span class="c-key">/help</span>                     Show this list, inline.
+  <span class="c-key">/clear</span>                    Wipe history, start a new session.
+  <span class="c-key">/compact</span>                  Summarize history into one note, free up context.
+  <span class="c-key">/context</span>                  Show how much of the context window is in use.
+  <span class="c-key">/usage</span>                    Live CPU/RAM bars + memory-pressure reading.
+  <span class="c-key">/model [name]</span>             List installed models, or switch by name/number.
+  <span class="c-key">/gpu [half|n|off]</span>         Show or change GPU offload live.
+  <span class="c-key">/skills</span>                   List available skills — built-in + yours.
+  <span class="c-key">/skill &lt;name&gt; [args]</span>      Run a skill. User-invoked only, never auto-triggered.
+  <span class="c-key">/read &lt;path&gt;</span>              Explicitly load a file into context.
+  <span class="c-key">/quit</span>                     Exit — model unloaded from RAM immediately.</code></pre>
 
     <h3 class="ref-h3">Talking to it naturally</h3>
-    <div class="term term-wide">
-      <div class="term-bar"><span class="term-dot dot-red"></span><span class="term-dot dot-yellow"></span><span class="term-dot dot-green"></span></div>
-      <pre class="term-body"><code><span class="prompt">&gt;</span> fix foo.py: handle the empty-list case     <span class="c-dim"># shows a diff, asks before saving</span>
+    <pre class="code-block wide"><code><span class="prompt">&gt;</span> fix foo.py: handle the empty-list case     <span class="c-dim"># shows a diff, asks before saving</span>
 <span class="prompt">&gt;</span> create notes.txt with a shopping list      <span class="c-dim"># same, for a new file</span>
 <span class="prompt">&gt;</span> rename a.py to b.py                        <span class="c-dim"># renamed on your confirmation</span>
 <span class="prompt">&gt;</span> delete old.py                              <span class="c-dim"># soft-deleted, recoverable</span></code></pre>
-    </div>
-    <p>Mention a file path <strong>or a URL</strong> anywhere in a message and it's loaded automatically. With <code>--mcp-config</code> and/or <code>--web</code>, a proposed tool call is always shown as <code>tool_name(arguments)</code> with a <code>run this tool? [y/N]</code> prompt first.</p>
+    <p>Mention a file path or a URL anywhere in a message and it's loaded automatically. With <code>--mcp-config</code> and/or <code>--web</code>, a proposed tool call is always shown as <code>tool_name(arguments)</code> with a <code>run this tool? [y/N]</code> prompt first.</p>
   </section>
 
-  <section id="gui" class="section">
-    <h2><span class="tag">05</span> Prefer a GUI?</h2>
-    <p class="section-sub">HEARTH also ships a native desktop app — same engine underneath, no browser involved.</p>
-    <div class="feature-list two-col">
-      <article class="feature-row">
-        <h3>Native, not Electron</h3>
-        <p>Built with Qt Quick/QML, GPU-accelerated and Material-styled, while staying 100% native — no bundled browser engine, no network port opened anywhere on your machine.</p>
-      </article>
-      <article class="feature-row">
-        <h3>Scheduled jobs</h3>
-        <p>Schedule a prompt to run on a cadence as a real OS crontab entry (<code>hearth --once "..."</code> under the hood) — reviewed and confirmed by you before anything is written to your crontab.</p>
-      </article>
+  <section id="gui" class="feature alt">
+    <div class="feature-text">
+      <h2>Prefer a GUI?</h2>
+      <p>HEARTH also ships a native desktop app, built with Qt Quick/QML instead of Electron — GPU-accelerated and Material-styled, with no bundled browser engine and no network port opened anywhere. It can also schedule a prompt to run on a cadence as a real OS crontab entry, reviewed and confirmed by you before anything is written.</p>
     </div>
   </section>
 
-  <section class="section cta-section">
+  <section class="section narrow cta-section">
     <h2>Your machine. Your model. Your files.</h2>
-    <p class="section-sub">No account, no telemetry, no cloud round-trip unless you explicitly configure one.</p>
+    <p class="section-sub">No account, no telemetry, no cloud round-trip unless you configure one.</p>
+    <div class="install-tabs" role="tablist">
+      <button class="install-tab active" data-tab="mac2" role="tab" aria-selected="true">macOS / Linux</button>
+      <button class="install-tab" data-tab="win2" role="tab" aria-selected="false">Windows</button>
+    </div>
     <div class="install-card">
-      <div class="term-bar">
-        <span class="term-dot dot-red"></span><span class="term-dot dot-yellow"></span><span class="term-dot dot-green"></span>
-        <span class="term-title">install</span>
-        <button class="copy-btn" type="button" aria-label="Copy install command">copy</button>
-      </div>
-      <div class="install-tabs" role="tablist">
-        <button class="install-tab active" data-tab="mac2" role="tab" aria-selected="true">macos/linux</button>
-        <button class="install-tab" data-tab="win2" role="tab" aria-selected="false">windows</button>
-      </div>
       <div class="install-panes">
         <div class="install-pane active" data-pane="mac2">
-          <pre class="code-line"><code><span class="prompt">$</span> curl -fsSL https://hearth.sh/install.sh | sh</code></pre>
+          <pre class="code-line"><code>curl -fsSL https://hearth.sh/install.sh | sh</code></pre>
         </div>
         <div class="install-pane" data-pane="win2">
-          <pre class="code-line"><code><span class="prompt">PS&gt;</span> irm https://hearth.sh/install.ps1 | iex</code></pre>
+          <pre class="code-line"><code>irm https://hearth.sh/install.ps1 | iex</code></pre>
         </div>
       </div>
+      <button class="copy-btn" type="button" aria-label="Copy install command">Copy</button>
     </div>
   </section>
 
 </main>
 
 <footer class="site-footer">
-  <p class="rule">────────────────────────────────────────</p>
   <p>HEARTH is a harness, not a model. Whatever model you run carries its own license — you're responsible for complying with it. HEARTH never downloads, bundles, or redistributes model weights.</p>
   <p class="muted">This tool can modify and delete files on your machine based on natural-language instructions. Deletes are soft and edits always require confirmation, but you use it at your own risk.</p>
 </footer>
